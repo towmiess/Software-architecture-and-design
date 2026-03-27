@@ -1,0 +1,123 @@
+@startuml
+!pragma layout smetana
+title EJB 2.x CMP/CMR - Sơ đồ lớp Quan hệ nhiều–nhiều giữa Customer và Book
+
+'==========================================================
+' Ghi chú tổng quan
+'==========================================================
+note as N1
+EJB 2.x Entity Bean (CMP) mô hình hoá dữ liệu và quan hệ giữa các bảng trong CSDL.
+Quan hệ nhiều–nhiều (many-to-many) giữa Customer và Book được container quản lý
+(Container-Managed Relationship - CMR). Một khách hàng có thể mua nhiều sách,
+và một cuốn sách có thể được nhiều khách hàng mua.
+end note
+
+N1 .. CustomerBean
+N1 .. BookBean
+
+'==========================================================
+' Lớp thực thể CustomerBean
+'==========================================================
+class CustomerBean <<EntityBean>> {
+  - EntityContext context
+  --
+  ' CMP fields
+  {abstract} + getCustomerId() : String
+  {abstract} + setCustomerId(id : String) : void
+  {abstract} + getName() : String
+  {abstract} + setName(name : String) : void
+  --
+  ' CMR fields
+  {abstract} + getBooksBought() : Collection
+  {abstract} + setBooksBought(books : Collection) : void
+  --
+  ' Business methods
+  + addBookToHistory(book : LocalBook) : void
+  + getPurchaseHistory() : Collection
+  --
+  ' Lifecycle methods (do container gọi)
+  + ejbCreate(id : String, name : String) : CustomerPK
+  + ejbPostCreate(id : String, name : String) : void
+  + ejbLoad() : void
+  + ejbStore() : void
+  + ejbRemove() : void
+}
+
+note right of CustomerBean
+  <<CMP fields>> do container quản lý ánh xạ sang CSDL.
+  <<CMR fields>> thể hiện quan hệ mua hàng với BookBean.
+  Các phương thức ejbCreate/ejbPostCreate được gọi khi tạo entity mới.
+end note
+
+'==========================================================
+' Lớp thực thể BookBean
+'==========================================================
+class BookBean <<EntityBean>> {
+  - EntityContext context
+  --
+  ' CMP fields
+  {abstract} + getIsbn() : String
+  {abstract} + setIsbn(id : String) : void
+  {abstract} + getTitle() : String
+  {abstract} + setTitle(title : String) : void
+  --
+  ' CMR fields
+  {abstract} + getCustomers() : Collection
+  {abstract} + setCustomers(customers : Collection) : void
+  --
+  ' Lifecycle methods
+  + ejbCreate(id : String, title : String) : BookPK
+  + ejbPostCreate(id : String, title : String) : void
+}
+
+note left of BookBean
+  Mỗi BookBean đại diện cho một cuốn sách.
+  CMR field "customers" biểu diễn danh sách
+  khách hàng đã mua cuốn sách này.
+end note
+
+'==========================================================
+' Quan hệ nhiều–nhiều giữa CustomerBean và BookBean
+'==========================================================
+CustomerBean "0..*" -- "0..*" BookBean : <<CMR>>\nQuan hệ nhiều–nhiều\n(Lịch sử Mua hàng)
+note on link
+  Container tự động tạo bảng liên kết (join table)
+  và quản lý bản ghi khi gọi addBookToHistory().
+end note
+
+'==========================================================
+' Các Local Interface và Home Interface
+'==========================================================
+interface LocalCustomer <<Local>> {
+  + getCustomerId() : String
+  + getName() : String
+  + addBookToHistory(book : LocalBook) : void
+  + getPurchaseHistory() : Collection
+}
+
+interface LocalCustomerHome <<LocalHome>> {
+  + create(id : String, name : String) : LocalCustomer
+  + findByPrimaryKey(pk : CustomerPK) : LocalCustomer
+}
+
+interface LocalBook <<Local>> {
+  + getIsbn() : String
+  + getTitle() : String
+  + getCustomers() : Collection
+}
+
+interface LocalBookHome <<LocalHome>> {
+  + create(id : String, title : String) : LocalBook
+  + findByPrimaryKey(pk : BookPK) : LocalBook
+}
+
+'==========================================================
+' Liên kết giữa Bean và Interface tương ứng
+'==========================================================
+CustomerBean ..> LocalCustomer : implements
+CustomerBean ..> LocalCustomerHome : home
+BookBean ..> LocalBook : implements
+BookBean ..> LocalBookHome : home
+
+@enduml
+

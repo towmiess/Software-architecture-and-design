@@ -1,0 +1,64 @@
+@startuml
+title Class Diagram: Quản Lý Sách và Tác Giả (EJB 2.x CMP/CMR)
+
+' ------------------ Tầng Business Logic (Session Bean) ------------------
+interface CatalogManagerLocal {
+  + createBook(isbn: String, title: String, price: BigDecimal, stock: int, authorId: String)
+  + updateBookStock(isbn: String, newStock: int)
+  + deleteBook(isbn: String)
+  + getBooksByAuthor(authorId: String) : Collection<BookLocal>
+}
+
+class CatalogManagerBean {
+  ' Dependency Injection (EJB Home Lookup)
+  - bookHome : BookHome
+  - authorHome : AuthorHome
+  ' Business Methods Implementation
+}
+
+CatalogManagerLocal <|.. CatalogManagerBean
+
+' ------------------ Tầng Persistence (Entity Beans - CMP/CMR) ------------------
+
+' 1. Entity Bean: Author
+interface AuthorLocal {
+  ' CMP Fields
+  + getAuthorId() : String
+  + getName() : String
+  ' CMR Field (1-N side)
+  + getBooksWritten() : Collection<BookLocal>
+  + setBooksWritten(books : Collection<BookLocal>)
+}
+
+interface AuthorHome {
+  + create(id: String, name: String) : AuthorLocal
+  + findByPrimaryKey(id : String) : AuthorLocal
+}
+
+' 2. Entity Bean: Book
+interface BookLocal {
+  ' CMP Fields
+  + getIsbn() : String
+  + getTitle() : String
+  + getStockQuantity() : int
+  + setStockQuantity(quantity : int)
+  ' CMR Field (N-1 side)
+  + getAuthor() : AuthorLocal
+  + setAuthor(author : AuthorLocal)
+}
+
+interface BookHome {
+  + create(isbn: String, title: String, price: BigDecimal, stock: int) : BookLocal
+  + findByPrimaryKey(isbn : String) : BookLocal
+  + findBooksByTitle(title: String) : Collection<BookLocal>
+}
+
+' ------------------ Mối quan hệ giữa các Bean ------------------
+
+' Mối quan hệ CMR: Tác giả (1) viết nhiều Sách (0..*)
+AuthorLocal "1" -- "0..*" BookLocal : <<CMR>> writes
+
+' Mối quan hệ giữa Session Bean và Entity Beans (sử dụng Home Interface)
+CatalogManagerBean "1" *-- "1" BookHome : <<uses>>
+CatalogManagerBean "1" *-- "1" AuthorHome : <<uses>>
+@enduml

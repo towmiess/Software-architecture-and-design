@@ -1,0 +1,58 @@
+@startuml
+title ERD: Mối quan hệ N–N giữa Customer và Book (EJB 2.x CMP/CMR)
+
+!theme vibrant
+
+skinparam entity {
+  BackgroundColor #LightGoldenRodYellow
+  BorderColor #555555
+}
+
+entity "CUSTOMER" as Customer {
+  * customer_id : VARCHAR(10) <<PK>>
+  --
+  name : VARCHAR(100)
+  email : VARCHAR(255)
+}
+
+entity "BOOK" as Book {
+  * isbn : VARCHAR(20) <<PK>>
+  --
+  title : VARCHAR(255)
+  price : DECIMAL
+}
+
+entity "CUSTOMER_BOOK_HISTORY" as PurchaseHistory {
+  * customer_id : VARCHAR(10) <<FK>>
+  * isbn : VARCHAR(20) <<FK>>
+}
+
+'==========================================================
+' Quan hệ giữa các bảng
+'==========================================================
+Customer ||--o{ PurchaseHistory : purchases
+Book     ||--o{ PurchaseHistory : is purchased in
+
+'==========================================================
+' Ghi chú mô tả ánh xạ giữa EJB và bảng
+'==========================================================
+note right of Customer
+  <<Entity Bean: CustomerBean>>
+  - CMP fields: customer_id, name, email
+  - CMR field: Collection<BookLocal> (booksBought)
+end note
+
+note left of Book
+  <<Entity Bean: BookBean>>
+  - CMP fields: isbn, title, price
+  - CMR field: Collection<CustomerLocal> (customers)
+end note
+
+note bottom of PurchaseHistory
+  Bảng trung gian do container EJB tự tạo và quản lý.
+  Không cần bean riêng. Dùng để ánh xạ CMR (many-to-many)
+  cho lịch sử mua hàng.
+end note
+
+@enduml
+

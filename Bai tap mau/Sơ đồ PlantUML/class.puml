@@ -1,0 +1,15 @@
+@startuml
+title Class Diagram: Student - Course
+class Student {
+  - studentId : String
+  - name : String
+  + addCourse(c : Course)
+  + getCourses() : Set<Course>
+}
+class Course {
+  - courseId : String
+  - title : String
+  + getStudents() : Set<Student>
+}
+Student "0..*" -- "0..*" Course : registers
+@enduml

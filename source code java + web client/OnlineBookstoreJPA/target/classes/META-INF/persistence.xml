@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence
+                                 https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd"
+             version="3.0">
+
+    <!-- Đơn vị bền vững cho dự án bán sách -->
+    <persistence-unit name="BookstorePU" transaction-type="RESOURCE_LOCAL">
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+
+        <!-- Khai báo các lớp Entity -->
+        <class>com.example.bookstore.Customer</class>
+        <class>com.example.bookstore.Book</class>
+
+        <properties>
+            <!-- Cấu hình kết nối CSDL H2 trong bộ nhớ -->
+            <property name="jakarta.persistence.jdbc.driver" value="org.h2.Driver"/>
+            <property name="jakarta.persistence.jdbc.url" value="jdbc:h2:mem:bookstoredb;DB_CLOSE_DELAY=-1"/>
+            <property name="hibernate.dialect" value="org.hibernate.dialect.H2Dialect"/>
+
+            <!-- Tự động tạo/xóa bảng CSDL khi ứng dụng chạy/dừng -->
+            <property name="hibernate.hbm2ddl.auto" value="create-drop"/>
+
+            <!-- Hiển thị câu lệnh SQL trong console -->
+            <property name="hibernate.show_sql" value="true"/>
+            <property name="hibernate.format_sql" value="true"/>
+        </properties>
+    </persistence-unit>
+</persistence>

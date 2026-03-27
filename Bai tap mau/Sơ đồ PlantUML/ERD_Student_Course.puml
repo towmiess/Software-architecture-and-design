@@ -1,0 +1,47 @@
+@startuml
+title ERD: Mối quan hệ N–N giữa Student và Course (EJB 2.x CMP/CMR)
+
+entity "STUDENT" as Student {
+  * student_id : VARCHAR(10) <<PK>>
+  --
+  name : VARCHAR(50)
+}
+
+entity "COURSE" as Course {
+  * course_id : VARCHAR(10) <<PK>>
+  --
+  title : VARCHAR(100)
+}
+
+entity "STUDENT_COURSE" as StudentCourse {
+  * student_id : VARCHAR(10) <<FK>>
+  * course_id  : VARCHAR(10) <<FK>>
+}
+
+'==========================================================
+' Quan hệ giữa các bảng
+'==========================================================
+Student ||--o{ StudentCourse : đăng ký
+Course  ||--o{ StudentCourse : chứa trong
+
+'==========================================================
+' Ghi chú mô tả ánh xạ giữa EJB và bảng
+'==========================================================
+note right of Student
+<<Entity Bean: StudentBean>>
+- CMP fields: student_id, name
+- CMR field: Collection<CourseBean>
+end note
+
+note right of Course
+<<Entity Bean: CourseBean>>
+- CMP fields: course_id, title
+- CMR field: Collection<StudentBean>
+end note
+
+note bottom of StudentCourse
+Bảng trung gian do container EJB tự tạo và quản lý.
+Không cần bean riêng. Dùng để ánh xạ CMR (many-to-many).
+end note
+
+@enduml

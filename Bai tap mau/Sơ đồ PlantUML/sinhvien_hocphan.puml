@@ -1,0 +1,123 @@
+@startuml
+title EJB 2.x CMP/CMR - Sơ đồ lớp Quan hệ nhiều–nhiều giữa Student và Course
+
+'==========================================================
+' Ghi chú tổng quan
+'==========================================================
+note as N1
+EJB 2.x Entity Bean (CMP) mô hình hoá dữ liệu và quan hệ giữa các bảng trong CSDL.
+Quan hệ nhiều–nhiều (many-to-many) giữa Student và Course được container quản lý
+(Container-Managed Relationship - CMR). Một sinh viên có thể học nhiều khoá học,
+và một khoá học có thể có nhiều sinh viên.
+end note
+
+N1 .. StudentBean
+N1 .. CourseBean
+
+'==========================================================
+' Lớp thực thể StudentBean
+'==========================================================
+class StudentBean <<EntityBean>> {
+  - EntityContext context
+  --
+  ' CMP fields
+  {abstract} + getStudentID() : String
+  {abstract} + setStudentID(id : String) : void
+  {abstract} + getName() : String
+  {abstract} + setName(name : String) : void
+  --
+  ' CMR fields
+  {abstract} + getCourses() : Collection
+  {abstract} + setCourses(courses : Collection) : void
+  --
+  ' Business methods
+  + addCourse(course : LocalCourse) : void
+  + getCourseList() : ArrayList
+  --
+  ' Lifecycle methods (do container gọi)
+  + ejbCreate(id : String, name : String) : String
+  + ejbPostCreate(id : String, name : String) : void
+  + ejbLoad() : void
+  + ejbStore() : void
+  + ejbRemove() : void
+}
+
+note right of StudentBean
+<<CMP fields>> do container quản lý ánh xạ sang CSDL.
+<<CMR fields>> thể hiện quan hệ với CourseBean.
+Các phương thức ejbCreate/ejbPostCreate được gọi khi tạo entity mới.
+end note
+
+'==========================================================
+' Lớp thực thể CourseBean
+'==========================================================
+class CourseBean <<EntityBean>> {
+  - EntityContext context
+  --
+  ' CMP fields
+  {abstract} + getCourseID() : String
+  {abstract} + setCourseID(id : String) : void
+  {abstract} + getTitle() : String
+  {abstract} + setTitle(title : String) : void
+  --
+  ' CMR fields
+  {abstract} + getStudents() : Collection
+  {abstract} + setStudents(students : Collection) : void
+  --
+  ' Business methods
+  + addStudent(student : LocalStudent) : void
+  --
+  ' Lifecycle methods
+  + ejbCreate(id : String, title : String) : String
+  + ejbPostCreate(id : String, title : String) : void
+}
+
+note right of CourseBean
+Mỗi CourseBean đại diện cho một khoá học.
+CMR field "students" biểu diễn danh sách sinh viên học khoá đó.
+end note
+
+'==========================================================
+' Quan hệ nhiều–nhiều giữa StudentBean và CourseBean
+'==========================================================
+StudentBean "0..*" -- "0..*" CourseBean : <<CMR>>\nQuan hệ nhiều–nhiều\n(Student–Course)
+note on link
+Container tự động tạo bảng liên kết (join table)
+và quản lý thêm/xoá bản ghi khi gọi addCourse() hoặc addStudent().
+end note
+
+'==========================================================
+' Các Local Interface và Home Interface
+'==========================================================
+interface LocalStudent <<Local>> {
+  + getStudentID() : String
+  + getName() : String
+  + addCourse(course : LocalCourse) : void
+  + getCourseList() : ArrayList
+}
+
+interface LocalStudentHome <<LocalHome>> {
+  + create(id : String, name : String) : LocalStudent
+  + findByPrimaryKey(id : String) : LocalStudent
+}
+
+interface LocalCourse <<Local>> {
+  + getCourseID() : String
+  + getTitle() : String
+  + addStudent(student : LocalStudent) : void
+}
+
+interface LocalCourseHome <<LocalHome>> {
+  + create(id : String, title : String) : LocalCourse
+  + findByPrimaryKey(id : String) : LocalCourse
+}
+
+'==========================================================
+' Liên kết giữa Bean và Interface tương ứng
+'==========================================================
+StudentBean ..> LocalStudent : implements
+StudentBean ..> LocalStudentHome : home
+CourseBean ..> LocalCourse : implements
+CourseBean ..> LocalCourseHome : home
+
+@enduml

@@ -1,0 +1,42 @@
+@startuml
+title Trình tự 2: Xóa Sách (CMP Delete)
+
+actor Client
+participant BookLocal [
+    <<Local Interface>>
+    BookLocal
+]
+participant EJBContainer as "EJB Container"
+database Database
+
+Client -> BookLocal : 1. remove()
+activate BookLocal
+BookLocal -> EJBContainer : 2. (Gọi phương thức 'remove')
+activate EJBContainer
+note right of EJBContainer
+    Container nhận diện lệnh 'remove'.
+    **Tự động tạo các câu lệnh DELETE.**
+end note
+
+group Tự động khi Giao dịch (Transaction) Commit
+    EJBContainer -> Database : 3. [AUTO] DELETE FROM BOOK_AUTHOR_MAP WHERE book_isbn = ?
+    activate Database
+    Database --> EJBContainer
+    deactivate Database
+    
+    EJBContainer -> Database : 4. [AUTO] DELETE FROM BOOK_CATEGORY_MAP WHERE book_isbn = ?
+    activate Database
+    Database --> EJBContainer
+    deactivate Database
+
+    EJBContainer -> Database : 5. [AUTO] DELETE FROM BOOK WHERE isbn = ?
+    activate Database
+    Database --> EJBContainer : 6. Xác nhận
+    deactivate Database
+end
+
+EJBContainer --> BookLocal
+deactivate EJBContainer
+BookLocal --> Client : 7. return void
+deactivate BookLocal
+@enduml

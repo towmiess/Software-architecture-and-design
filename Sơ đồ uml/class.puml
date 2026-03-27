@@ -1,0 +1,29 @@
+@startuml
+title Class Diagram: Customer - Book
+
+!theme vibrant
+
+skinparam class {
+    BackgroundColor #LightCyan
+    BorderColor #115599
+    ArrowColor #333333
+}
+
+class Customer {
+  - customerId : String
+  - name : String
+  + addBookToHistory(book : Book) : void
+  + getPurchaseHistory() : Set<Book>
+}
+
+class Book {
+  - isbn : String
+  - title : String
+  + getCustomers() : Set<Customer>
+}
+
+' Mối quan hệ Nhiều-Nhiều giữa Customer và Book
+Customer "0..*" -- "0..*" Book : purchases
+
+@enduml
+

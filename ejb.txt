@@ -1,0 +1,146 @@
+@startuml
+title Sơ đồ Lớp EJB 2.x Chi tiết (3 Thực thể CMP/CMR)
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+' --- Cụm 1: Book --- '
+package "Book EJB" {
+    abstract class "BookBean" as Bean_Book {
+        - entityContext: EntityContext
+        -- Lifecycle Methods --
+        + ejbCreate(isbn, title, price): BookPK
+        + ejbPostCreate(isbn, title, price): void
+        + ejbLoad(): void
+        + ejbStore(): void
+        -- CMP Fields (abstract) --
+        + {abstract} getIsbn(): String
+        + {abstract} setIsbn(String): void
+        + {abstract} getTitle(): String
+        + {abstract} setTitle(String): void
+        -- CMR Fields (abstract) --
+        + {abstract} getAuthors(): Collection
+        + {abstract} setAuthors(Collection): void
+        + {abstract} getCategories(): Collection
+        + {abstract} setCategories(Collection): void
+        -- Business Methods --
+        + addAuthor(author: AuthorLocal): void
+        + addCategory(category: CategoryLocal): void
+    }
+
+    interface "BookLocal" as Local_Book {
+        -- CMP Getters/Setters --
+        + getIsbn(): String
+        + getTitle(): String
+        + setTitle(String): void
+        -- CMR Getters/Setters --
+        + getAuthors(): Collection
+        + getCategories(): Collection
+        -- Business Methods --
+        + addAuthor(author: AuthorLocal): void
+        + addCategory(category: CategoryLocal): void
+    }
+
+    interface "BookLocalHome" as Home_Book {
+        + create(isbn, title, price): BookLocal
+        + findByPrimaryKey(pk: BookPK): BookLocal
+    }
+}
+
+' --- Cụm 2: Author --- '
+package "Author EJB" {
+    abstract class "AuthorBean" as Bean_Author {
+        - entityContext: EntityContext
+        -- Lifecycle Methods --
+        + ejbCreate(id, name): AuthorPK
+        + ejbPostCreate(id, name): void
+        -- CMP Fields (abstract) --
+        + {abstract} getAuthorId(): String
+        + {abstract} setAuthorId(String): void
+        + {abstract} getAuthorName(): String
+        + {abstract} setAuthorName(String): void
+        -- CMR Fields (abstract) --
+        + {abstract} getBooks(): Collection
+        + {abstract} setBooks(Collection): void
+    }
+
+    interface "AuthorLocal" as Local_Author {
+        -- CMP Getters/Setters --
+        + getAuthorId(): String
+        + getAuthorName(): String
+        + setAuthorName(String): void
+        -- CMR Getters/Setters --
+        + getBooks(): Collection
+    }
+
+    interface "AuthorLocalHome" as Home_Author {
+        + create(id, name): AuthorLocal
+        + findByPrimaryKey(pk: AuthorPK): AuthorLocal
+    }
+}
+
+' --- Cụm 3: Category --- '
+package "Category EJB" {
+    abstract class "CategoryBean" as Bean_Category {
+        - entityContext: EntityContext
+        -- Lifecycle Methods --
+        + ejbCreate(id, name): CategoryPK
+        + ejbPostCreate(id, name): void
+        -- CMP Fields (abstract) --
+        + {abstract} getCategoryId(): String
+        + {abstract} setCategoryId(String): void
+        + {abstract} getCategoryName(): String
+        + {abstract} setCategoryName(String): void
+        -- CMR Fields (abstract) --
+        + {abstract} getBooks(): Collection
+        + {abstract} setBooks(Collection): void
+    }
+
+    interface "CategoryLocal" as Local_Category {
+        -- CMP Getters/Setters --
+        + getCategoryId(): String
+        + getCategoryName(): String
+        + setCategoryName(String): void
+        -- CMR Getters/Setters --
+        + getBooks(): Collection
+    }
+
+    interface "CategoryLocalHome" as Home_Category {
+        + create(id, name): CategoryLocal
+        + findByPrimaryKey(pk: CategoryPK): CategoryLocal
+    }
+}
+
+' --- Liên kết nội bộ cho từng EJB --- '
+Bean_Book ..|> Local_Book : "implements"
+Bean_Book ..> Home_Book : "home"
+Home_Book ..> Local_Book : "create"
+
+Bean_Author ..|> Local_Author : "implements"
+Bean_Author ..> Home_Author : "home"
+Home_Author ..> Local_Author : "create"
+
+Bean_Category ..|> Local_Category : "implements"
+Bean_Category ..> Home_Category : "home"
+Home_Category ..> Local_Category : "create"
+
+' --- Liên kết Quan hệ CMR (Nhiều-Nhiều) --- '
+Bean_Book "0..*" -- "0..*" Bean_Author : "authors / books"
+Bean_Book "0..*" -- "0..*" Bean_Category : "categories / books"
+
+' --- Chú thích (Giống trong ảnh mẫu) --- '
+note right of Bean_Book
+    **CMP Fields** (VD: `getTitle`)
+    Container tự động ánh xạ sang cột CSDL.
+    
+    **CMR Fields** (VD: `getAuthors`, `getCategories`)
+    Đại diện cho mối quan hệ N-N.
+    Container tự động quản lý bảng liên kết.
+end note
+
+note right of Bean_Author
+    **CMR Field** (VD: `getBooks`)
+    Đại diện cho phía bên kia
+    của quan hệ N-N với Book.
+end note
+
+@enduml

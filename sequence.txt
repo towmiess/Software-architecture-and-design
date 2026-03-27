@@ -1,0 +1,40 @@
+@startuml
+title Trình tự thực thi phương thức updateBookStock(isbn, newStock)
+participant Client as Client
+participant CatalogManagerLocal as SLocal #LightSalmon
+participant CatalogManagerBean as SBean #LightCoral
+participant BookLocal as ELocal #ADD8E6
+participant BookBean as EBean #00FFFF
+participant EJBContainer as Container #CCFFCC
+database Database as DB
+
+Client -> SLocal: updateBookStock(isbn, newStock)
+SLocal -> SBean: business method call
+SBean -> BookHome: findByPrimaryKey(isbn)
+BookHome -> Container: request find PK
+Container -> DB: SELECT * FROM BOOK WHERE ISBN = ?
+DB --> Container: Book Data
+Container -> ELocal: return reference (BookLocal)
+SBean -> ELocal: setStockQuantity(newStock)
+
+note right
+Phương thức setStockQuantity là abstract.
+Container sẽ cài đặt code để cập nhật
+trường CMP 'stockQuantity'.
+end note
+
+SBean --> SLocal: return void
+SLocal --> Client: return void
+
+' Giai đoạn 3: Đồng bộ hóa CSDL khi Giao dịch kết thúc
+activate Container
+Container -> EBean: ejbStore()
+note right Container
+Container phát hiện trường CMP 'stockQuantity' đã thay đổi.
+Tự động thực thi lệnh UPDATE SQL.
+end note
+Container -> DB: UPDATE BOOK SET stockQuantity = ? WHERE ISBN = ?
+DB --> Container: Xác nhận cập nhật thành công
+deactivate Container
+
+@enduml

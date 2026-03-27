@@ -1,0 +1,42 @@
+@startuml
+title Trình tự 3: Gán Tác giả cho Sách (CMR - Assign)
+
+actor Client
+participant BookLocal [
+    <<Local Interface>>
+    BookLocal
+]
+participant BookBean [
+    <<Entity Bean>>
+    BookBean
+]
+participant EJBContainer as "EJB Container"
+database Database
+
+Client -> BookLocal : 1. addAuthor(authorLocal)
+activate BookLocal
+BookLocal -> BookBean : 2. (Gọi phương thức nghiệp vụ)
+activate BookBean
+BookBean -> EJBContainer : 3. getAuthors().add(authorLocal)
+activate EJBContainer
+note right of EJBContainer
+    Container ghi nhận sự thay đổi
+    quan hệ (CMR Collection)
+    trong bộ nhớ.
+end note
+EJBContainer --> BookBean
+deactivate EJBContainer
+BookBean --> BookLocal
+deactivate BookBean
+BookLocal --> Client : 4. return void
+deactivate BookLocal
+
+... (Delay: Khi giao dịch kết thúc) ...
+
+group Tự động khi Giao dịch (Transaction) Commit
+    EJBContainer -> Database : 5. [AUTO] INSERT INTO BOOK_AUTHOR_MAP (book_isbn, author_id)
+    activate Database
+    Database --> EJBContainer : 6. Xác nhận
+    deactivate Database
+end
+@enduml

@@ -1,0 +1,55 @@
+@startuml
+title Trình tự thực thi phương thức student.addCourse(course)\n(EJB 2.x CMP/CMR - Quan hệ nhiều–nhiều)
+
+actor "Client (Local)" as Client
+participant "LocalStudent" as LocalStudent
+participant "StudentBean\n(Entity Bean)" as StudentBean
+participant "EJB Container" as Container
+participant "CourseBean\n(Entity Bean)" as CourseBean
+database "Database\n(Student, Course, Student_Course)" as DB
+
+'==========================================================
+' Trình tự gọi phương thức addCourse()
+'==========================================================
+
+Client -> LocalStudent : addCourse(LocalCourse)
+activate LocalStudent
+
+LocalStudent -> StudentBean : business method call\naddCourse(LocalCourse)
+activate StudentBean
+
+StudentBean -> StudentBean : getCourses()\n(CMR Collection)
+note right
+Phương thức getCourses() trả về tập CMR Collection
+được container quản lý — chứa danh sách CourseBean
+liên kết với StudentBean hiện tại.
+end note
+
+StudentBean -> Container : thêm CourseBean vào CMR Collection
+activate Container
+
+Container -> DB : cập nhật bảng liên kết\nINSERT INTO Student_Course(student_id, course_id)
+note right
+Container EJB tự động thực hiện cập nhật bảng trung gian
+(Student_Course) mà developer không cần viết SQL thủ công.
+end note
+
+DB --> Container : xác nhận cập nhật thành công
+deactivate Container
+
+StudentBean --> LocalStudent : return void
+deactivate StudentBean
+LocalStudent --> Client : return void
+deactivate LocalStudent
+
+'==========================================================
+' Giai đoạn container đồng bộ dữ liệu
+'==========================================================
+Container -> StudentBean : ejbStore()
+Container -> CourseBean : ejbStore()
+note over Container,DB
+Container gọi ejbStore() để đảm bảo dữ liệu của hai entity
+được đồng bộ về CSDL sau khi quan hệ mới được tạo.
+end note
+
+@enduml

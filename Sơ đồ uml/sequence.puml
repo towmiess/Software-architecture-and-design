@@ -1,0 +1,54 @@
+@startuml
+title Sequence: purchaseBook(customer, book)
+
+!theme vibrant
+
+actor Client
+participant BookstoreService as "Service\n(Session Bean)"
+participant EntityManager as EM
+database Database as DB
+
+skinparam sequence {
+    participantBackgroundColor #EFEFEF
+    actorBorderColor #333
+    databaseBorderColor #333
+}
+
+Client -> Service : purchaseBook(customerId, bookId)
+activate Service
+
+Service -> EM : find(Customer.class, customerId)
+activate EM
+EM --> Service : customer
+deactivate EM
+
+Service -> EM : find(Book.class, bookId)
+activate EM
+EM --> Service : book
+deactivate EM
+
+Service -> Service : customer.addBookToHistory(book)
+note right: Cập nhật quan hệ \n trong bộ nhớ (in-memory)
+
+Service -> EM : merge(customer)
+activate EM
+
+note right of EM
+  Khi giao dịch (transaction) được commit,
+  JPA Provider sẽ tự động tạo
+  và thực thi câu lệnh SQL.
+end note
+
+EM -> DB : INSERT INTO CUSTOMER_BOOK_HISTORY (...)
+activate DB
+DB --> EM : success
+deactivate DB
+
+EM --> Service : return
+deactivate EM
+
+Service --> Client : return
+deactivate Service
+
+@enduml
+

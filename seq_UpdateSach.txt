@@ -1,0 +1,42 @@
+@startuml
+title Trình tự 1: Cập nhật Sách (CMP Update)
+
+actor Client
+participant BookLocal [
+    <<Local Interface>>
+    BookLocal
+]
+participant BookBean [
+    <<Entity Bean>>
+    BookBean
+]
+participant EJBContainer as "EJB Container"
+database Database
+
+Client -> BookLocal : 1. setTitle("Tiêu đề mới")
+activate BookLocal
+BookLocal -> BookBean : 2. (Gọi phương thức nghiệp vụ)
+activate BookBean
+BookBean -> EJBContainer : 3. setTitle("Tiêu đề mới") [CMP setter]
+activate EJBContainer
+note right of EJBContainer
+    Container đánh dấu (mark as dirty)
+    trường CMP 'title' đã thay đổi.
+    **Chưa có SQL nào được gọi!**
+end note
+EJBContainer --> BookBean
+deactivate EJBContainer
+BookBean --> BookLocal
+deactivate BookBean
+BookLocal --> Client : 4. return void
+deactivate BookLocal
+
+... (Delay: Khi giao dịch kết thúc) ...
+
+group Tự động khi Giao dịch (Transaction) Commit
+    EJBContainer -> Database : 5. [AUTO] UPDATE BOOK SET title = ? WHERE isbn = ?
+    activate Database
+    Database --> EJBContainer : 6. Xác nhận
+    deactivate Database
+end
+@enduml

@@ -1,0 +1,6 @@
+com\example\bookstore\Author.class
+com\example\bookstore\Main.class
+com\example\bookstore\Book.class
+com\mycompany\bookstorejpa\BookstoreJPA.class
+com\example\bookstore\BookstoreService.class
+com\example\bookstore\Category.class

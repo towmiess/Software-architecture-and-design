@@ -1,0 +1,40 @@
+@startuml
+title ERD: Mối quan hệ 1–N giữa Author và Book (EJB 2.x CMP/CMR)
+
+entity "AUTHOR" as Author {
+  * author_id : VARCHAR(10) <<PK>>
+  --
+  name : VARCHAR(100)
+}
+
+entity "BOOK" as Book {
+  * isbn : VARCHAR(20) <<PK>>
+  --
+  title : VARCHAR(255)
+  price : DECIMAL(10,2)
+  stock_quantity : INT
+  author_id : VARCHAR(10) <<FK>>
+}
+
+'==========================================================
+' Quan hệ giữa các bảng
+'==========================================================
+Author ||--o{ Book : publishes
+
+'==========================================================
+' Ghi chú mô tả ánh xạ giữa EJB và bảng
+'==========================================================
+note right of Author
+<<Entity Bean: AuthorBean>>
+- CMP fields: author_id, name
+- CMR field: Collection<BookLocal> (booksWritten)
+end note
+
+note right of Book
+<<Entity Bean: BookBean>>
+- CMP fields: isbn, title, price, stock_quantity
+- CMR field: AuthorLocal (author)
+- author_id là khóa ngoại (FK) vật lý.
+end note
+
+@enduml

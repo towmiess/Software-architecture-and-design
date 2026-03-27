@@ -1,0 +1,66 @@
+@startuml
+title Trình tự thực thi phương thức customer.addBookToHistory(book)\n(EJB 2.x CMP/CMR - Lịch sử Mua hàng)
+
+!theme vibrant
+
+actor "Client (Local)" as Client
+participant "LocalCustomer" as LocalCustomer
+participant "CustomerBean\n(Entity Bean)" as CustomerBean
+participant "EJB Container" as Container
+participant "BookBean\n(Entity Bean)" as BookBean
+database "Database\n(Customer, Book, Customer_Book_History)" as DB
+
+skinparam sequence {
+    participantBackgroundColor #EFEFEF
+    actorBorderColor #333
+    databaseBorderColor #333
+}
+
+'==========================================================
+' Trình tự gọi phương thức addBookToHistory()
+'==========================================================
+
+Client -> LocalCustomer : addBookToHistory(localBook)
+activate LocalCustomer
+
+LocalCustomer -> CustomerBean : business method call\naddBookToHistory(localBook)
+activate CustomerBean
+
+CustomerBean -> CustomerBean : getBooksBought()\n(CMR Collection)
+note right
+  Phương thức getBooksBought() trả về tập CMR Collection
+  được container quản lý — chứa danh sách các BookBean
+  liên kết với CustomerBean hiện tại.
+end note
+
+CustomerBean -> Container : Thêm BookBean vào CMR Collection
+activate Container
+
+Container -> DB : Cập nhật bảng liên kết\nINSERT INTO CUSTOMER_BOOK_HISTORY (...)
+note right of DB
+  Container EJB tự động thực hiện cập nhật bảng trung gian
+  mà lập trình viên không cần viết SQL thủ công.
+end note
+
+DB --> Container : Xác nhận cập nhật thành công
+deactivate Container
+
+CustomerBean --> LocalCustomer : return void
+deactivate CustomerBean
+LocalCustomer --> Client : return void
+deactivate LocalCustomer
+
+'==========================================================
+' Giai đoạn container đồng bộ dữ liệu (tại transaction commit)
+'==========================================================
+... Vài giây sau ...
+
+Container -> CustomerBean : ejbStore()
+Container -> BookBean : ejbStore()
+note over Container, DB
+  Container gọi ejbStore() để đảm bảo dữ liệu của hai entity
+  (Customer và Book) được đồng bộ về CSDL sau khi
+  quan hệ mới được tạo.
+end note
+
+@enduml

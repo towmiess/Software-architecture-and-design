@@ -1,0 +1,12 @@
+@startuml
+title Sequence: register(student, course)
+actor Client
+participant RegistrationService
+participant EntityManager
+participant Database
+Client -> RegistrationService: register(studentId, courseId)
+RegistrationService -> EntityManager: find(Student, id)
+RegistrationService -> EntityManager: find(Course, id)
+RegistrationService -> EntityManager: merge(Student)
+EntityManager -> Database: insert Student_Course
+@enduml

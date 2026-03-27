@@ -1,0 +1,41 @@
+@startuml
+title Trình tự 4: Liệt kê Sách theo Tác giả (CMR - Query)
+
+actor Client
+participant AuthorLocal [
+    <<Local Interface>>
+    AuthorLocal
+]
+participant AuthorBean [
+    <<Entity Bean>>
+    AuthorBean
+]
+participant EJBContainer as "EJB Container"
+database Database
+
+Client -> AuthorLocal : 1. getBooks()
+activate AuthorLocal
+AuthorLocal -> AuthorBean : 2. (Gọi phương thức nghiệp vụ)
+activate AuthorBean
+AuthorBean -> EJBContainer : 3. getBooks() [CMR getter]
+activate EJBContainer
+
+note right of EJBContainer
+    Container nhận diện đây là
+    lời gọi CMR getter.
+    **Tự động tạo câu lệnh SQL JOIN.**
+end note
+
+EJBContainer -> Database : 4. [AUTO] SELECT b.* FROM BOOK b JOIN BOOK_AUTHOR_MAP ba ON b.isbn = ba.book_isbn WHERE ba.author_id = ?
+activate Database
+Database --> EJBContainer : 5. Trả về danh sách Sách
+deactivate Database
+
+EJBContainer -> EJBContainer : 6. [AUTO] Gói (wrap) kết quả vào Collection<BookLocal>
+EJBContainer --> AuthorBean : 7. return Collection<Book>
+deactivate EJBContainer
+AuthorBean --> AuthorLocal
+deactivate AuthorBean
+AuthorLocal --> Client : 8. return Collection<BookLocal>
+deactivate AuthorLocal
+@enduml

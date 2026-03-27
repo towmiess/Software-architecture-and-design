@@ -1,0 +1,6 @@
+com\example\bookstore\web\resources\JakartaEE10Resource.class
+com\example\bookstore\entities\Customer.class
+com\example\bookstore\entities\Book.class
+com\example\bookstore\services\BookstoreServiceBean.class
+com\example\bookstore\web\TestServlet.class
+com\example\bookstore\web\JakartaRestConfiguration.class

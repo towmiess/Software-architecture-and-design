@@ -1,0 +1,13 @@
+Lưu ý 1:
+- Code mẫu của thầy (4 file java) và nội dung trong báo cáo mẫu không khớp nhau, nhưng vì có thể có bài nộp mà vẫn đáp ứng được đủ yêu cầu
+-> sơ đồ uml + báo cáo sẽ khác với source code: sơ đồ và báo cáo sẽ dùng EJB 2.x trong khi code thì dùng JPA và Hibernate
+- Cách vẽ sơ đồ lẹ nhất: mở file uml gốc của thầy trên plantuml, copy code gốc đó rồi hỏi chatgpt hoặc gemini gì gì đấy, yêu cầu nó dựa trên mẫu này để thiết kế theo ý mình, ví dụ:
+trước tiên nên nhắc nhở sẵn nó: vẽ sơ đồ uml và báo cáo sẽ sử dụng công nghệ EJB 2.x CMP/CMR, còn 4 file code sẽ sử dụng JPA và Hibernate
+Sau đó copy code gốc từ file uml (đổi đuôi .puml sang .txt cũng được cho tiện) rồi bảo nó thiết kế theo chủ đề của mình
+về báo cáo thì sau khi vẽ xong hết sơ đồ uml rồi thì bảo nó viết báo cáo theo dữ liệu ở trên (nên dán thêm mẫu báo cáo của thầy cho chắc cú) rồi tự chỉnh sửa cho phù hợp
+về source code thì hãy gửi nguyên cái thư mục code mẫu của thầy lên và bảo AI tạo một thư mục tương tự cho chủ đề của mình
+sau khi có thư mục rồi hãy bảo AI hướng dẫn chi tiết từng bước làm trên Netbeans (hoặc Intellij hay gì đều được, t dùng netbeans)
+-Đến đây sẽ có 2 lựa chọn:
++Làm xong code java giống 4 file java của thầy sau đó chạy thử, nếu output hiện ra oke và BUILD SUCCESS thì là oke, vì hôm thầy hướng dẫn cũng chỉ show có thế
++Sau khi làm xong có thể làm thêm một chút: đẩy lên Payara Server/Glassfish và chạy web client qua servlet đơn giản (thật ra thì nó chỉ là hiển thị cái kết quả trong output trên netbeans lên trình duyệt dưới dạng file.jsp giống html thôi)
+Cái này đến gần cuối báo cáo thấy có yêu cầu nên cứ làm cho chắc

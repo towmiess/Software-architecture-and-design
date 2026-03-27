@@ -1,0 +1,35 @@
+@startuml
+title Sơ đồ Lớp (Class Diagram) - Quản lý Sách (EJB 2.x)
+
+skinparam classAttributeIconSize 0
+
+class Book {
+  - isbn: String
+  - title: String
+  - price: double
+  + addAuthor(author: Author): void
+  + addCategory(category: Category): void
+  + getAuthors(): Collection
+  + getCategories(): Collection
+}
+
+class Author {
+  - authorId: String
+  - authorName: String
+  - bio: String
+  + getBooks(): Collection
+}
+
+class Category {
+  - categoryId: String
+  - categoryName: String
+  + getBooks(): Collection
+}
+
+' Mối quan hệ N-N giữa Sách và Tác giả
+Book "0..*" -- "0..*" Author : "viết bởi"
+
+' Mối quan hệ N-N giữa Sách và Danh mục
+Book "0..*" -- "0..*" Category : "thuộc về"
+
+@enduml

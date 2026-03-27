@@ -1,0 +1,5 @@
+com\example\bookstore\BookstoreApp.class
+com\example\bookstore\OnlineBookstoreJPA.class
+com\example\bookstore\Book.class
+com\example\bookstore\BookstoreService.class
+com\example\bookstore\Customer.class
